@@ -1,0 +1,8 @@
+# Vercel CLI link data — the deploy stages into %TEMP%, but keep it out anyway
+.vercel/
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+*.bak
+*.orig

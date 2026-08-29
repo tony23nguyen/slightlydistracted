@@ -1,0 +1,641 @@
+<title>Slightly Distracted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Bungee&family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+
+<style>
+/* ═══════════ TOKENS — Design2's palette. Light is base; both dark states redefine tokens only. ═══════════ */
+:root{
+  --ink:#0E1714; --panel:#14201B; --emerald:#0F6B4C; --emerald-br:#1FA37A;
+  --mint:#B7D3C5; --wall:#C9B8A0; --paper:#F3EDE3; --rust:#C45C3E;
+
+  --ground:var(--paper);
+  --surface:#FBF7F0;
+  --surface-2:#EFE7DA;
+  --text:var(--ink);
+  --text-2:#4A5B54;
+  --text-3:#77877F;
+  --hairline:#D8C9B4;
+  --hairline-2:#E7DDCC;
+  --accent:var(--emerald);
+  --accent-hi:var(--emerald-br);
+  --ok:#2C7F5E;
+  --flag:var(--rust);
+  --parked:#9A8A73;
+  --inverse-bg:var(--ink);
+  --inverse-fg:var(--paper);
+  --wall-tex:.05;
+  --led:0 0 0 3px rgba(15,107,76,.14);
+  --shadow:0 1px 0 rgba(14,23,20,.05),0 14px 34px -24px rgba(14,23,20,.55);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:var(--ink); --surface:var(--panel); --surface-2:#18261F;
+    --text:#E8F0EB; --text-2:var(--mint); --text-3:#7E9689;
+    --hairline:rgba(183,211,197,.16); --hairline-2:rgba(183,211,197,.09);
+    --accent:var(--emerald-br); --accent-hi:#38C79A; --ok:var(--mint);
+    --flag:#E0745A; --parked:#9A8A73;
+    --inverse-bg:var(--mint); --inverse-fg:var(--ink);
+    --wall-tex:.028;
+    --led:0 0 0 3px rgba(31,163,122,.22);
+    --shadow:0 1px 0 rgba(0,0,0,.4),0 16px 40px -26px #000;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:var(--ink); --surface:var(--panel); --surface-2:#18261F;
+  --text:#E8F0EB; --text-2:var(--mint); --text-3:#7E9689;
+  --hairline:rgba(183,211,197,.16); --hairline-2:rgba(183,211,197,.09);
+  --accent:var(--emerald-br); --accent-hi:#38C79A; --ok:var(--mint);
+  --flag:#E0745A; --parked:#9A8A73;
+  --inverse-bg:var(--mint); --inverse-fg:var(--ink);
+  --wall-tex:.028;
+  --led:0 0 0 3px rgba(31,163,122,.22);
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 16px 40px -26px #000;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--text);
+  font-family:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ─── primitives ─── */
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
+.wrap-read{max-width:44rem;margin:0 auto;padding:0 1.5rem}
+
+.lbl{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.6875rem;font-weight:500;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--text-3);
+  font-variant-numeric:tabular-nums;
+}
+
+.rail{
+  display:grid;grid-template-columns:8.5rem minmax(0,1fr);
+  gap:0 2rem;align-items:start;
+  border-top:1px solid var(--hairline);padding:1.75rem 0;
+}
+.rail>.lbl{padding-top:.32rem}
+
+a{color:inherit}
+a:focus-visible,button:focus-visible{
+  outline:2px solid var(--accent-hi);outline-offset:3px;border-radius:2px;
+}
+
+/* ─── nav ─── */
+.nav{
+  position:sticky;top:0;z-index:20;
+  background:var(--ground);
+  border-bottom:1px solid var(--hairline);
+}
+.nav .wrap{display:flex;align-items:center;gap:1.4rem;height:3rem}
+.nav a{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.6875rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--text-3);text-decoration:none;transition:color .14s ease;
+}
+.nav a:hover{color:var(--accent)}
+.nav .brand{color:var(--text);font-weight:700;letter-spacing:.1em}
+.nav .spacer{margin-left:auto}
+.toggle{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.6875rem;letter-spacing:.13em;text-transform:uppercase;
+  background:transparent;color:var(--text-3);
+  border:1px solid var(--hairline);border-radius:2px;
+  padding:.3rem .6rem;cursor:pointer;transition:color .14s ease,border-color .14s ease;
+}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ─── masthead ─── */
+.mast{padding:4.5rem 0 2.25rem;position:relative}
+.mast::before{
+  content:"";position:absolute;inset:-2rem -1.5rem auto;height:22rem;
+  background:radial-gradient(120% 80% at 18% 0%,var(--wall),transparent 68%);
+  opacity:var(--wall-tex);pointer-events:none;
+}
+.mast>*{position:relative}
+
+.wordmark{
+  font-family:Bungee,"Arial Black",Impact,sans-serif;
+  font-size:clamp(1.9rem,6.4vw,3.5rem);
+  line-height:1.02;letter-spacing:-.005em;margin:0;text-wrap:balance;
+}
+.wordmark span{display:block}
+.wordmark span:last-child{color:var(--accent)}
+
+.thesis{
+  font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+  font-weight:600;
+  font-size:clamp(1.5rem,4vw,2.15rem);
+  line-height:1.1;
+  color:var(--text-2);
+  margin:1.1rem 0 0;
+  max-width:22ch;
+  text-wrap:balance;
+}
+
+.byline{margin-top:1.35rem;display:flex;gap:.7rem;align-items:baseline;flex-wrap:wrap}
+.byline .name{font-weight:600;font-size:.95rem}
+
+/* ─── hero: a live status readout, not a headline ─── */
+.readout{
+  background:var(--surface);border:1px solid var(--hairline);
+  box-shadow:var(--shadow);margin-top:2.5rem;
+}
+.readout-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:1rem;padding:.7rem 1.15rem;border-bottom:1px solid var(--hairline);flex-wrap:wrap;
+}
+.readout-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.cell{padding:1.15rem 1.25rem 1.35rem;border-right:1px solid var(--hairline-2)}
+.cell:last-child{border-right:0}
+.cell h3{
+  font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+  font-weight:700;font-size:1.32rem;line-height:1.12;
+  margin:.5rem 0 0;text-wrap:balance;
+}
+.cell p{margin:.5rem 0 0;font-size:.9rem;line-height:1.5;color:var(--text-2)}
+.cell .chip{margin-top:.7rem}
+
+.verdict{
+  border-top:1px solid var(--hairline);padding:.95rem 1.25rem;font-size:.96rem;
+  display:flex;gap:.85rem;align-items:baseline;flex-wrap:wrap;
+}
+
+/* emerald-as-LED */
+.led{
+  display:inline-block;width:.44rem;height:.44rem;border-radius:50%;
+  background:var(--accent-hi);box-shadow:var(--led);
+  vertical-align:.08em;margin-right:.45rem;
+}
+
+/* ─── state chips ─── */
+.chip{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.625rem;letter-spacing:.11em;text-transform:uppercase;font-weight:500;
+}
+.chip i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.chip.running{color:var(--accent)}
+.chip.running i{animation:breathe 3.6s ease-in-out infinite}
+.chip.shipped{color:var(--ok)}
+.chip.parked{color:var(--parked)}
+.chip.failed{color:var(--flag)}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.28}}
+
+.tag{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.625rem;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--text-3);border:1px solid var(--hairline);
+  border-radius:2px;padding:.1rem .4rem;
+}
+.tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.7rem}
+
+/* ─── stream index ─── */
+.idx{display:flex;flex-direction:column}
+.entry{
+  display:grid;grid-template-columns:8.5rem minmax(0,1fr);
+  gap:0 2rem;border-top:1px solid var(--hairline);
+  padding:1.6rem 0;text-decoration:none;
+}
+.entry:hover .entry-title{color:var(--accent)}
+.entry-title{
+  font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+  font-weight:700;font-size:1.72rem;line-height:1.06;letter-spacing:.005em;
+  margin:0;transition:color .14s ease;text-wrap:balance;
+}
+.entry-dek{margin:.5rem 0 0;color:var(--text-2);font-size:.96rem;max-width:56ch}
+
+/* the verification strip — a per-post device now, not the site's whole identity */
+.strip{
+  display:inline-flex;align-items:stretch;margin-top:.9rem;
+  border:1px solid var(--hairline);background:var(--surface);
+}
+.strip b{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  font-size:.6875rem;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:500;padding:.32rem .68rem;
+  border-right:1px solid var(--hairline);color:var(--text-3);
+}
+.strip b:last-child{border-right:0}
+.strip b i{font-style:normal;color:var(--text);font-weight:700}
+.strip b.is-ok i{color:var(--ok)}
+.strip b.is-diverged i{color:var(--flag)}
+
+.draft-tag{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.625rem;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--hairline);padding:.14rem .42rem;
+  color:var(--text-3);vertical-align:.3em;margin-left:.55rem;
+  white-space:nowrap;font-weight:400;
+}
+
+/* ─── lab board ─── */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem;margin-top:1.6rem}
+.lab{
+  background:var(--surface);border:1px solid var(--hairline);border-radius:4px;
+  padding:1.1rem 1.15rem 1rem;text-decoration:none;
+  display:flex;flex-direction:column;
+  transition:border-color .14s ease,transform .14s ease;
+}
+.lab:hover{border-color:var(--accent);transform:translateY(-2px)}
+.lab h3{
+  font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+  font-weight:700;font-size:1.32rem;line-height:1.1;margin:0;text-wrap:balance;
+}
+.lab .hyp{margin:.5rem 0 0;font-size:.9rem;color:var(--text-2);line-height:1.5}
+.lab-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:.75rem;margin-top:auto;padding-top:.9rem;flex-wrap:wrap;
+}
+
+/* ─── section heads ─── */
+.sec-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:1rem;flex-wrap:wrap;padding-top:3.5rem;
+}
+.sec-title{
+  font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+  font-weight:800;font-size:clamp(1.9rem,5vw,2.6rem);line-height:1;
+  margin:.35rem 0 0;
+}
+
+/* ─── callouts ─── */
+.call{
+  border-left:3px solid var(--accent);background:var(--surface);
+  padding:1rem 1.25rem;margin-top:1.4rem;
+}
+.call.rule{border-left-color:var(--flag)}
+.call b{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.625rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text-3);display:block;
+}
+.call p{margin:.3rem 0 0;font-size:.94rem}
+
+/* ─── status bar ─── */
+.status{
+  border-top:1px solid var(--hairline);margin-top:1rem;padding:.85rem 0 4rem;
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+
+/* ─── sheet break ─── */
+.brk{
+  border-top:1px solid var(--hairline);
+  background:var(--inverse-bg);color:var(--inverse-fg);
+  padding:.55rem 0;margin-top:3rem;
+}
+.brk .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brk .lbl{color:inherit;opacity:.75}
+
+/* ─── reading view ─── */
+.post-head{padding:3.5rem 0 0}
+.post-title{
+  font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+  font-weight:700;font-size:clamp(2.3rem,6.6vw,3.6rem);
+  line-height:.98;letter-spacing:.004em;margin:.9rem 0 0;
+  max-width:19ch;text-wrap:balance;
+}
+.post-standfirst{font-size:1.1875rem;color:var(--text-2);margin:1.1rem 0 0;max-width:58ch}
+
+.prose{max-width:65ch}
+.prose p{margin:1.1rem 0 0}
+.prose>*:first-child{margin-top:0}
+.prose h2{
+  font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+  font-weight:600;font-size:1.62rem;line-height:1.1;margin:2.4rem 0 0;text-wrap:balance;
+}
+.prose strong{font-weight:600}
+.prose code{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.875em;background:var(--surface-2);
+  border:1px solid var(--hairline-2);padding:.05em .34em;
+}
+.prose a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+
+.scroller{overflow-x:auto;margin-top:1.4rem;border:1px solid var(--hairline);background:var(--surface)}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+caption{
+  text-align:left;padding:.7rem 1rem;border-bottom:1px solid var(--hairline);
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.6875rem;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);
+}
+th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--hairline-2);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;font-weight:700;letter-spacing:.04em}
+td.num{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.held{color:var(--ok)}
+.diverged{color:var(--flag)}
+
+pre{
+  margin:0;padding:1rem 1.15rem;
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:.8125rem;line-height:1.65;overflow-x:auto;color:var(--text-2);
+}
+pre .out{color:var(--accent)}
+
+/* ─── 404 ─── */
+.four{padding:5rem 0 6rem;text-align:left}
+.four h1{
+  font-family:Bungee,"Arial Black",Impact,sans-serif;
+  font-size:clamp(1.8rem,5.6vw,3.1rem);line-height:1.08;margin:.6rem 0 1.8rem;
+}
+
+@media (max-width:44rem){
+  .rail,.entry{grid-template-columns:minmax(0,1fr);gap:.55rem}
+  .rail>.lbl,.entry>.lbl{padding-top:0}
+  .cell{border-right:0;border-bottom:1px solid var(--hairline-2)}
+  .cell:last-child{border-bottom:0}
+  .nav .wrap{gap:1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important;animation:none !important}
+}
+</style>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#home">SD</a>
+    <a href="#stream">Stream</a>
+    <a href="#lab">Lab</a>
+    <span class="spacer"></span>
+    <button class="toggle" id="tog" type="button">Late shift</button>
+  </div>
+</nav>
+
+<!-- ════════════ SHEET 1 — HOME ════════════ -->
+<header class="wrap mast" id="home">
+  <h1 class="wordmark"><span>Slightly</span><span>Distracted</span></h1>
+  <p class="thesis">Early to everything except sleep.</p>
+  <p class="byline">
+    <span class="name">Tony Nguyen</span>
+    <span class="lbl">Implementation &amp; optimization</span>
+  </p>
+
+  <!-- hero = a live state readout. Holds anything: a build, a write-up, a failure. -->
+  <div class="readout">
+    <div class="readout-head">
+      <span class="lbl"><span class="led"></span>Currently</span>
+      <span class="lbl">2026.08.27</span>
+    </div>
+    <div class="readout-body">
+      <div class="cell">
+        <span class="lbl">Building</span>
+        <h3>Local wake-word at 40&thinsp;mW</h3>
+        <p>Speaker verification on-device, so the always-on mic never needs a network path.</p>
+        <span class="chip running"><i></i>running</span>
+      </div>
+      <div class="cell">
+        <span class="lbl">Writing</span>
+        <h3>The meter was in the response all along</h3>
+        <p>Three cost metrics read zero. All three were blocked on one discarded object.</p>
+        <span class="chip parked"><i></i>drafting</span>
+      </div>
+      <div class="cell">
+        <span class="lbl">Broke</span>
+        <h3>Autonomous content lane</h3>
+        <p>Given a goal and a budget, it wrote beautifully about being unable to ship.</p>
+        <span class="chip failed"><i></i>died usefully</span>
+      </div>
+    </div>
+    <div class="verdict">
+      <span class="lbl">Rule</span>
+      <span>Nothing goes up here until I have run it myself.</span>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════ SHEET 2 — STREAM ════════════ -->
+<div class="brk"><div class="wrap"><span class="lbl">Sheet 2</span><span class="lbl">Stream index</span></div></div>
+
+<main class="wrap">
+  <div class="sec-head" style="padding-top:2.5rem">
+    <div>
+      <span class="lbl">Notes, newest first</span>
+      <h2 class="sec-title" id="stream">Stream</h2>
+    </div>
+    <span class="lbl">4 posts &middot; 2 drafting</span>
+  </div>
+
+  <section class="idx" aria-label="Posts" style="margin-top:1.6rem">
+    <a class="entry" href="#post">
+      <span class="lbl">2026.08.26<br>6 min</span>
+      <div>
+        <h3 class="entry-title">I audited my agent against a stranger's cost model</h3>
+        <p class="entry-dek">He published the arithmetic for why model routing backfires. I reproduced it, then ran his whole checklist against my own agent and found exactly one gap.</p>
+        <span class="strip">
+          <b>claims <i>5</i></b>
+          <b class="is-ok">reproduced <i>4</i></b>
+          <b class="is-diverged">diverged <i>1</i></b>
+        </span>
+        <div class="tags"><span class="tag">agents</span><span class="tag">cost</span></div>
+      </div>
+    </a>
+
+    <a class="entry" href="#lab-detail">
+      <span class="lbl">2026.08.24<br>9 min</span>
+      <div>
+        <h3 class="entry-title">My agent published eight bad posts and diagnosed itself first</h3>
+        <p class="entry-dek">What a filesystem fence does to an agent that can write but cannot act: it optimizes the only goal still in reach, and writes beautifully about being stuck.</p>
+        <div class="tags"><span class="tag">autonomy</span><span class="tag">postmortem</span></div>
+      </div>
+    </a>
+
+    <a class="entry" href="#lab">
+      <span class="lbl">2026.08.21<br>4 min</span>
+      <div>
+        <h3 class="entry-title">Every good domain is gone</h3>
+        <p class="entry-dek">I checked two hundred and fifty. Sixteen were free. The pattern in which sixteen turns out to be the useful part.</p>
+        <div class="tags"><span class="tag">tangent</span></div>
+      </div>
+    </a>
+
+    <div class="entry">
+      <span class="lbl">Drafting</span>
+      <div>
+        <h3 class="entry-title">The meter was in the response the whole time<span class="draft-tag">Draft</span></h3>
+        <p class="entry-dek">Three of my four cost metrics read zero. Every one was blocked on a field arriving on every single response and being thrown away five lines later.</p>
+        <div class="tags"><span class="tag">agents</span><span class="tag">receipts</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ════════════ SHEET 3 — LAB ════════════ -->
+<div class="brk"><div class="wrap"><span class="lbl">Sheet 3</span><span class="lbl">Experiment board</span></div></div>
+
+<section class="wrap">
+  <div class="sec-head" style="padding-top:2.5rem">
+    <div>
+      <span class="lbl">Things in progress, including the dead ones</span>
+      <h2 class="sec-title" id="lab">Lab</h2>
+    </div>
+    <span class="lbl">4 experiments &middot; 1 running</span>
+  </div>
+
+  <div class="board">
+    <a class="lab" href="#lab-detail">
+      <h3>Local wake-word at 40&thinsp;mW</h3>
+      <p class="hyp">If speaker verification runs on-device, the always-on mic never needs the network.</p>
+      <div class="tags"><span class="tag">onnx</span><span class="tag">audio</span></div>
+      <div class="lab-foot"><span class="chip running"><i></i>running</span><span class="lbl">tinkered 2d ago</span></div>
+    </a>
+    <a class="lab" href="#lab-detail">
+      <h3>Agent cost meter</h3>
+      <p class="hyp">Measured token spend should replace the flat per-call estimate everywhere.</p>
+      <div class="tags"><span class="tag">agents</span><span class="tag">sdk</span></div>
+      <div class="lab-foot"><span class="chip shipped"><i></i>shipped</span><span class="lbl">tinkered 6d ago</span></div>
+    </a>
+    <a class="lab" href="#lab-detail">
+      <h3>Comment-to-DM matcher</h3>
+      <p class="hyp">A deterministic keyword matcher beats a model here, and cannot hallucinate a recipient.</p>
+      <div class="tags"><span class="tag">automation</span></div>
+      <div class="lab-foot"><span class="chip parked"><i></i>parked</span><span class="lbl">tinkered 3w ago</span></div>
+    </a>
+    <a class="lab" href="#lab-detail">
+      <h3>Autonomous content lane</h3>
+      <p class="hyp">An agent given a goal and a budget will produce publishable work unsupervised.</p>
+      <div class="tags"><span class="tag">autonomy</span></div>
+      <div class="lab-foot"><span class="chip failed"><i></i>died usefully</span><span class="lbl">tinkered 1w ago</span></div>
+    </a>
+  </div>
+</section>
+
+<!-- ════════════ SHEET 4 — LAB DETAIL ════════════ -->
+<div class="brk"><div class="wrap"><span class="lbl">Sheet 4</span><span class="lbl">Lab detail &mdash; disciplined, dry</span></div></div>
+
+<section class="wrap-read" id="lab-detail" style="padding-top:2.5rem">
+  <span class="lbl">exp-014 &middot; opened 2026.08.09 &middot; last tinkered 2d ago</span>
+  <h1 class="post-title" style="max-width:24ch">Local wake-word at 40&thinsp;mW</h1>
+  <div style="margin-top:1rem"><span class="chip running"><i></i>running</span></div>
+
+  <div class="prose" style="margin-top:2rem">
+    <h2>Hypothesis</h2>
+    <p>If speaker verification runs entirely on-device, an always-on microphone never needs a network path at all &mdash; and privacy stops being a policy and becomes a property of the architecture.</p>
+
+    <h2>Setup</h2>
+    <p>openWakeWord at 16&thinsp;kHz mono, ONNX runtime on CPU, verifier trained on 40 enrolled samples. Measured over 72 hours of real household audio.</p>
+    <div class="scroller">
+<pre>threshold      0.25
+false accepts  11 / 72h
+false rejects  "hey eitri"   38%
+               "okay eitri"   4%</pre>
+    </div>
+
+    <h2>What happened</h2>
+    <p><strong>The two-syllable form failed and the three-syllable form worked.</strong> "Okay eitri" is reliable; "hey eitri" is not, and no threshold change fixed it &mdash; moving the threshold down traded 38% rejects for unusable false accepts.</p>
+
+    <div class="call">
+      <b>Note</b>
+      <p>Every false accept happened during playback. Arming detection during output is deliberate &mdash; it is what makes barge-in possible &mdash; so this is the cost of a feature, not a bug.</p>
+    </div>
+
+    <h2>What I'd change</h2>
+    <p>Retrain on 100k negatives rather than tune the threshold. Roughly $5 of rented GPU, which is the right order of magnitude for the problem and about what I wasted tuning.</p>
+
+    <div class="call rule">
+      <b>Rule</b>
+      <p>When two failures share a cause, stop tuning the parameter and go fix the cause.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ SHEET 5 — POST ════════════ -->
+<div class="brk"><div class="wrap"><span class="lbl">Sheet 5</span><span class="lbl">Post template &mdash; reading view</span></div></div>
+
+<article class="wrap-read" id="post">
+  <header class="post-head">
+    <span class="lbl">2026.08.26 &middot; Agents</span>
+    <h1 class="post-title">I audited my agent against a stranger's cost model</h1>
+    <p class="post-standfirst">He published the arithmetic for why mid-loop model routing backfires. I reproduced it, then ran his entire checklist against my own agent.</p>
+    <span class="strip" style="margin-top:1.4rem">
+      <b>claims <i>5</i></b>
+      <b class="is-ok">reproduced <i>4</i></b>
+      <b class="is-diverged">diverged <i>1</i></b>
+      <b>method <i>below</i></b>
+    </span>
+  </header>
+
+  <div class="prose" style="margin-top:2.5rem">
+    <p>The claim is counterintuitive enough to be worth testing: in a fifty-turn agent loop, dropping to a model that costs a third as much and later routing back up ends up <strong>more expensive than never routing at all</strong>. Not marginally &mdash; the return trip alone costs more than every turn you saved.</p>
+    <p>I rebuilt his cost model from the parameters in the post before reading his conclusion.</p>
+
+    <div class="scroller">
+<pre>P0, D, N = 15000, 1500, 50
+def reads(a, b): return sum(P0 + (n-1)*D for n in range(a+1, b+1))
+def cost(tok, base, kind): return tok/1e6 * base * (0.1 if kind == 'r' else 1.25)
+
+<span class="out">never=1.114   one-way-down=0.657   round-trip=1.200   delta=+7.8%
+re-prefill down=0.056   re-prefill up=0.253   tokens read=2587.5K</span></pre>
+    </div>
+
+    <div class="scroller">
+      <table>
+        <caption>Reproduced against published</caption>
+        <thead>
+          <tr><th scope="col">Figure</th><th scope="col">Published</th><th scope="col">Mine</th><th scope="col">Agrees</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tokens read</td><td class="num">2,587.5K</td><td class="num">2,587.5K</td><td class="num held">yes</td></tr>
+          <tr><td>Never route</td><td class="num">$1.11</td><td class="num">$1.11</td><td class="num held">yes</td></tr>
+          <tr><td>One way down</td><td class="num">$0.65</td><td class="num">$0.66</td><td class="num held">yes</td></tr>
+          <tr><td>Re-prefill up</td><td class="num">$0.26</td><td class="num">$0.25</td><td class="num held">yes</td></tr>
+          <tr><td>Round trip</td><td class="num">+5.6%</td><td class="num">+7.8%</td><td class="num diverged">no</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>One figure out of five. And the divergence runs against him &mdash; the round trip is <em>worse</em> than he reported, which makes his argument stronger, not weaker. That is the kind of error you can publish.</p>
+
+    <h2>Then I pointed it at my own agent</h2>
+    <p>His post ends with six prescriptions and four failure modes. My agent clears five of the six and all four &mdash; the append-only conversation store never issues a <code>DELETE</code>, the tool floor is fixed at session build, and failures stay in the transcript on purpose.</p>
+    <p>The sixth is where it falls over, and it falls over completely.</p>
+  </div>
+</article>
+
+<!-- ════════════ SHEET 6 — 404 ════════════ -->
+<div class="brk"><div class="wrap"><span class="lbl">Sheet 6</span><span class="lbl">404</span></div></div>
+
+<section class="wrap four">
+  <span class="lbl">404</span>
+  <h1>I was going<br>somewhere<br>with this</h1>
+  <a class="toggle" href="#home" style="padding:.55rem .9rem;text-decoration:none">Back to the top</a>
+</section>
+
+<div class="wrap">
+  <div class="status">
+    <span class="lbl">Tabs open: 47 &middot; one is load-bearing</span>
+    <span class="lbl">Tony Nguyen &middot; slightlydistracted.dev</span>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('tog');
+    var stored = null;
+    try { stored = localStorage.getItem('sd-theme'); } catch (e) {}
+    if (stored === 'dark' || stored === 'light') root.setAttribute('data-theme', stored);
+
+    function current() {
+      var set = root.getAttribute('data-theme');
+      if (set) return set;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('sd-theme', next); } catch (e) {}
+    });
+  })();
+</script>

@@ -1,0 +1,486 @@
+<title>Design1 Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300..600&display=swap">
+
+<style>
+  /* ---- tokens: light is the base, both dark states redefine only tokens ---- */
+  :root {
+    --bench:   #E4E2D9;   /* faceplate: grey-cream, biased green toward the accent */
+    --panel:   #F2F1EC;   /* raised surface */
+    --ink:     #161A18;
+    --ink-2:   #4B534F;   /* secondary, still green-biased */
+    --ink-3:   #7C837E;
+    --rule:    #C6C3B8;
+    --rule-2:  #D6D3C9;
+    --trace:   #0E7F73;   /* phosphor teal — the one signal color */
+    --flag:    #B8482F;   /* reserved: divergence only */
+    --case:    #232725;
+    --shadow:  0 1px 0 rgba(22,26,24,.06), 0 12px 32px -20px rgba(22,26,24,.5);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bench:  #1B1F1D;
+      --panel:  #232725;
+      --ink:    #E6E4DA;
+      --ink-2:  #A3AAA5;
+      --ink-3:  #767D78;
+      --rule:   #343A37;
+      --rule-2: #2B302E;
+      --trace:  #35BCA9;
+      --flag:   #E0745A;
+      --case:   #E6E4DA;
+      --shadow: 0 1px 0 rgba(0,0,0,.4), 0 12px 32px -20px rgba(0,0,0,.9);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bench:  #1B1F1D;
+    --panel:  #232725;
+    --ink:    #E6E4DA;
+    --ink-2:  #A3AAA5;
+    --ink-3:  #767D78;
+    --rule:   #343A37;
+    --rule-2: #2B302E;
+    --trace:  #35BCA9;
+    --flag:   #E0745A;
+    --case:   #E6E4DA;
+    --shadow: 0 1px 0 rgba(0,0,0,.4), 0 12px 32px -20px rgba(0,0,0,.9);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bench);
+    color: var(--ink);
+    font-family: Newsreader, Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.62;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- shared primitives ---- */
+  .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  .lbl {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .6875rem;
+    font-weight: 500;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* the faceplate grid: silkscreened labels left, readouts right */
+  .rail {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 0 2rem;
+    align-items: start;
+    border-top: 1px solid var(--rule);
+    padding: 1.75rem 0;
+  }
+  .rail > .lbl { padding-top: .3rem; }
+
+  a { color: inherit; }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--trace);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* ---- masthead ---- */
+  .mast { padding: 4.5rem 0 2.25rem; }
+
+  .wordmark {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-variation-settings: "wdth" 118, "wght" 700;
+    font-size: clamp(2.1rem, 7.5vw, 4.15rem);
+    line-height: .93;
+    letter-spacing: -.015em;
+    text-transform: uppercase;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .wordmark span { display: block; }
+  .wordmark span:last-child { color: var(--trace); }
+
+  .thesis {
+    font-size: clamp(1.0625rem, 2.3vw, 1.25rem);
+    color: var(--ink-2);
+    margin: 1.15rem 0 0;
+    max-width: 34ch;
+  }
+
+  .byline { margin-top: 1.5rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .byline .name { font-weight: 600; font-size: .95rem; }
+
+  /* ---- the hero: a worked example, not a headline ---- */
+  .readout {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow);
+    margin-top: 2.75rem;
+  }
+  .readout-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .7rem 1.1rem;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .readout-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+  .cell { padding: 1.15rem 1.25rem 1.35rem; border-right: 1px solid var(--rule-2); }
+  .cell:last-child { border-right: 0; }
+  .cell p { margin: .55rem 0 0; font-size: .96rem; line-height: 1.5; }
+  .cell .figure {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    margin: .5rem 0 0;
+    display: block;
+  }
+  .cell cite { display: block; margin-top: .7rem; font-style: normal; font-size: .8125rem; color: var(--ink-3); }
+  .diverged { color: var(--flag); }
+  .held { color: var(--trace); }
+
+  .verdict {
+    border-top: 1px solid var(--rule);
+    padding: .95rem 1.25rem;
+    font-size: .96rem;
+    display: flex;
+    gap: .75rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+
+  /* ---- index ---- */
+  .idx { display: flex; flex-direction: column; }
+  .entry {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 0 2rem;
+    border-top: 1px solid var(--rule);
+    padding: 1.6rem 0;
+    text-decoration: none;
+  }
+  .entry:hover .entry-title { color: var(--trace); }
+  .entry-title {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-variation-settings: "wdth" 108, "wght" 600;
+    font-size: 1.3rem;
+    line-height: 1.24;
+    margin: 0;
+    transition: color .12s ease;
+    text-wrap: balance;
+  }
+  .entry-dek { margin: .5rem 0 0; color: var(--ink-2); font-size: .96rem; max-width: 56ch; }
+
+  /* the signature element: what was actually checked */
+  .strip {
+    display: inline-flex;
+    align-items: stretch;
+    margin-top: .85rem;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .strip b {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: .6875rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: .3rem .65rem;
+    border-right: 1px solid var(--rule);
+    color: var(--ink-3);
+  }
+  .strip b:last-child { border-right: 0; }
+  .strip b i { font-style: normal; color: var(--ink); font-weight: 600; }
+  .strip b.is-diverged i { color: var(--flag); }
+  .strip b.is-ok i { color: var(--trace); }
+
+  .draft-tag {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .625rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    border: 1px solid var(--rule);
+    padding: .12rem .4rem;
+    color: var(--ink-3);
+    vertical-align: .18em;
+    margin-left: .5rem;
+    white-space: nowrap;
+  }
+
+  /* ---- status bar: the one joke, stated once, deadpan ---- */
+  .status {
+    border-top: 1px solid var(--rule);
+    margin-top: 1rem;
+    padding: .85rem 0 4rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* ---- post view ---- */
+  .sheet-break {
+    border-top: 1px solid var(--rule);
+    background: var(--case);
+    color: var(--bench);
+    padding: .55rem 0;
+    margin-top: 2rem;
+  }
+  .sheet-break .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .sheet-break .lbl { color: inherit; opacity: .72; }
+
+  .post-head { padding: 4rem 0 0; }
+  .post-title {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-variation-settings: "wdth" 112, "wght" 700;
+    font-size: clamp(1.85rem, 5.2vw, 3rem);
+    line-height: 1.04;
+    letter-spacing: -.018em;
+    margin: .9rem 0 0;
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .post-standfirst {
+    font-size: 1.1875rem;
+    color: var(--ink-2);
+    margin: 1.1rem 0 0;
+    max-width: 58ch;
+  }
+
+  .prose { max-width: 65ch; }
+  .prose p { margin: 1.1rem 0 0; }
+  .prose > *:first-child { margin-top: 0; }
+  .prose h2 {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-variation-settings: "wdth" 106, "wght" 650;
+    font-size: 1.32rem;
+    line-height: 1.2;
+    margin: 2.4rem 0 0;
+    text-wrap: balance;
+  }
+  .prose strong { font-weight: 600; }
+  .prose code {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .875em;
+    background: var(--panel);
+    border: 1px solid var(--rule-2);
+    padding: .05em .34em;
+  }
+  .prose a { color: var(--trace); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+  .scroller { overflow-x: auto; margin-top: 1.4rem; border: 1px solid var(--rule); background: var(--panel); }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  caption {
+    text-align: left;
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .6875rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  th, td { text-align: left; padding: .6rem 1rem; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; font-weight: 600; letter-spacing: .04em; }
+  td.num { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  pre {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .8125rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    color: var(--ink-2);
+  }
+  pre .out { color: var(--ink); }
+
+  @media (max-width: 44rem) {
+    .rail, .entry { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+    .rail > .lbl, .entry > .lbl { padding-top: 0; }
+    .cell { border-right: 0; border-bottom: 1px solid var(--rule-2); }
+    .cell:last-child { border-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<!-- ============================ HOME ============================ -->
+<header class="wrap mast">
+  <h1 class="wordmark"><span>Slightly</span><span>Distracted</span></h1>
+  <p class="thesis">Claims, and the arithmetic that tested them.</p>
+  <p class="byline">
+    <span class="name">Tony Nguyen</span>
+    <span class="lbl">Integrations &amp; optimization &middot; Amazon</span>
+  </p>
+
+  <!-- hero = a real worked example. The site says it checks things; this is the check. -->
+  <div class="readout">
+    <div class="readout-head">
+      <span class="lbl">Most recent check</span>
+      <span class="lbl">2026.08.26</span>
+    </div>
+    <div class="readout-body">
+      <div class="cell">
+        <span class="lbl">Claim</span>
+        <p>Routing an agent loop down to a cheaper model and back up costs <strong>5.6% more</strong> than never routing at all.</p>
+        <cite>Vedansh, <em>The State Machine Nobody Designed</em>, 23 Aug 2026</cite>
+      </div>
+      <div class="cell">
+        <span class="lbl">Recomputed</span>
+        <span class="figure diverged">+7.8%</span>
+        <p>Four of his five figures reproduce to the cent. The round trip does not.</p>
+        <cite>50 turns, 15k prefix, 1.5k/turn, 3&times; price spread</cite>
+      </div>
+      <div class="cell">
+        <span class="lbl">Verdict</span>
+        <span class="figure held">Holds</span>
+        <p>The divergence runs <em>against</em> him. His argument is stronger than his number.</p>
+        <cite>Method and script in the post</cite>
+      </div>
+    </div>
+    <div class="verdict">
+      <span class="lbl">Rule</span>
+      <span>Nothing goes up here until I have run it myself.</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="idx" aria-label="Posts">
+    <div class="rail" style="padding-bottom:.4rem;">
+      <span class="lbl">Posts</span>
+      <span class="lbl">Newest first</span>
+    </div>
+
+    <a class="entry" href="#post">
+      <span class="lbl">2026.08.26</span>
+      <div>
+        <h2 class="entry-title">I audited my agent against a stranger's cost model</h2>
+        <p class="entry-dek">He published the arithmetic for why model routing backfires. I reproduced it, then ran his whole checklist against my own agent and found exactly one gap.</p>
+        <span class="strip">
+          <b>claims <i>5</i></b>
+          <b class="is-ok">reproduced <i>4</i></b>
+          <b class="is-diverged">diverged <i>1</i></b>
+        </span>
+      </div>
+    </a>
+
+    <div class="entry">
+      <span class="lbl">Drafting</span>
+      <div>
+        <h2 class="entry-title">The meter was in the response the whole time<span class="draft-tag">Draft</span></h2>
+        <p class="entry-dek">Three of my four cost metrics read zero. Every one of them was blocked on a field arriving on every single response and being thrown away five lines later.</p>
+      </div>
+    </div>
+
+    <div class="entry">
+      <span class="lbl">Drafting</span>
+      <div>
+        <h2 class="entry-title">My agent published eight bad posts and diagnosed itself first<span class="draft-tag">Draft</span></h2>
+        <p class="entry-dek">A retrospective it wrote nine days early named the exact failure. Nobody read it. What a filesystem fence does to an agent that can write but cannot act.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="rail">
+    <span class="lbl">About</span>
+    <div>
+      <p style="margin:0;max-width:58ch;">I work on integrations and optimization at Amazon, and I build <strong>Eitri</strong> &mdash; an always-on voice assistant that runs entirely on my own machine, where the audio never leaves the box. Most of what I write starts as something I measured while building it.</p>
+    </div>
+  </div>
+
+  <div class="status">
+    <span class="lbl">Tabs open: 47 &middot; one is load-bearing</span>
+    <span class="lbl">slightlydistracted.dev</span>
+  </div>
+</main>
+
+<!-- ============================ POST ============================ -->
+<div class="sheet-break" id="post">
+  <div class="wrap">
+    <span class="lbl">Sheet 2 &mdash; post template</span>
+    <span class="lbl">Reading view</span>
+  </div>
+</div>
+
+<article class="wrap">
+  <header class="post-head">
+    <span class="lbl">2026.08.26 &middot; Agents</span>
+    <h1 class="post-title">I audited my agent against a stranger's cost model</h1>
+    <p class="post-standfirst">He published the arithmetic for why mid-loop model routing backfires. I reproduced it, then ran his entire checklist against my own agent.</p>
+    <span class="strip" style="margin-top:1.4rem;">
+      <b>claims <i>5</i></b>
+      <b class="is-ok">reproduced <i>4</i></b>
+      <b class="is-diverged">diverged <i>1</i></b>
+      <b>method <i>below</i></b>
+    </span>
+  </header>
+
+  <div class="rail" style="margin-top:2.5rem;">
+    <span class="lbl">The check</span>
+    <div class="prose">
+      <p>The claim is counterintuitive enough to be worth testing: in a fifty-turn agent loop, dropping to a model that costs a third as much and later routing back up ends up <strong>more expensive than never routing at all</strong>. Not marginally &mdash; the return trip alone costs more than every turn you saved.</p>
+      <p>I rebuilt his cost model from the parameters in the post before reading his conclusion.</p>
+
+      <div class="scroller">
+        <pre>P0, D, N = 15000, 1500, 50
+def reads(a, b): return sum(P0 + (n-1)*D for n in range(a+1, b+1))
+def cost(tok, base, kind): return tok/1e6 * base * (0.1 if kind == 'r' else 1.25)
+
+<span class="out">never=1.114   one-way-down=0.657   round-trip=1.200   delta=+7.8%
+re-prefill down=0.056   re-prefill up=0.253   tokens read=2587.5K</span></pre>
+      </div>
+
+      <div class="scroller">
+        <table>
+          <caption>Reproduced against published</caption>
+          <thead>
+            <tr><th scope="col">Figure</th><th scope="col">Published</th><th scope="col">Mine</th><th scope="col">Agrees</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Tokens read</td><td class="num">2,587.5K</td><td class="num">2,587.5K</td><td class="num held">yes</td></tr>
+            <tr><td>Never route</td><td class="num">$1.11</td><td class="num">$1.11</td><td class="num held">yes</td></tr>
+            <tr><td>One way down</td><td class="num">$0.65</td><td class="num">$0.66</td><td class="num held">yes</td></tr>
+            <tr><td>Re-prefill up</td><td class="num">$0.26</td><td class="num">$0.25</td><td class="num held">yes</td></tr>
+            <tr><td>Round trip</td><td class="num">+5.6%</td><td class="num">+7.8%</td><td class="num diverged">no</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>One figure out of five. And the divergence runs against him &mdash; the round trip is <em>worse</em> than he reported, which makes his argument stronger, not weaker. That is the kind of error you can publish.</p>
+
+      <h2>Then I pointed it at my own agent</h2>
+      <p>His post ends with six prescriptions and four failure modes. My agent clears five of the six and all four &mdash; the append-only conversation store never issues a <code>DELETE</code>, the tool floor is fixed at session build, and failures stay in the transcript on purpose.</p>
+      <p>The sixth is where it falls over, and it falls over completely.</p>
+    </div>
+  </div>
+
+  <div class="status">
+    <span class="lbl">Tabs open: 47 &middot; one is load-bearing</span>
+    <span class="lbl">Tony Nguyen &middot; slightlydistracted.dev</span>
+  </div>
+</article>

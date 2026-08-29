@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab — Slightly Distracted</title>
+<meta name="description" content="Experiments in progress, including the ones that died.">
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Bungee&family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/theme.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="/">SD</a>
+    <a href="/stream">Stream</a>
+    <a href="/lab" aria-current="page">Lab</a>
+    <a href="/certs">Certs</a>
+    <span class="spacer"></span>
+    <button class="toggle" id="tog" type="button">Late shift</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="sec-head">
+    <div>
+      <span class="lbl">Things in progress, including the dead ones</span>
+      <h1 class="sec-title">Lab</h1>
+    </div>
+    <span class="lbl">4 experiments &middot; 1 running</span>
+  </div>
+
+  <div class="board">
+    <div class="lab">
+      <h3>On-device wake word</h3>
+      <p class="hyp">If wake detection and speaker verification both run locally, an always-on microphone never needs a network path &mdash; and privacy stops being a policy and becomes a property of the architecture.</p>
+      <div class="tags"><span class="tag">onnx</span><span class="tag">audio</span></div>
+      <div class="lab-foot"><span class="chip running"><i></i>running</span></div>
+    </div>
+
+    <div class="lab">
+      <h3>Deterministic comment matcher</h3>
+      <p class="hyp">For deciding which comment opted in, a plain keyword match beats a model &mdash; it is auditable, it is free, and it cannot invent a recipient.</p>
+      <div class="tags"><span class="tag">automation</span></div>
+      <div class="lab-foot"><span class="chip shipped"><i></i>shipped</span></div>
+    </div>
+
+    <div class="lab">
+      <h3>Agent cost meter</h3>
+      <p class="hyp">Measured token spend should replace the flat per-call estimate everywhere. The measurement already arrives on every response; nothing reads it.</p>
+      <div class="tags"><span class="tag">agents</span><span class="tag">sdk</span></div>
+      <div class="lab-foot"><span class="chip parked"><i></i>parked</span></div>
+    </div>
+
+    <div class="lab">
+      <h3>Autonomous content lane</h3>
+      <p class="hyp">An agent given a goal and a budget will produce publishable work unsupervised. It will not, if you fence it away from the act of publishing.</p>
+      <div class="tags"><span class="tag">autonomy</span></div>
+      <div class="lab-foot"><span class="chip failed"><i></i>died usefully</span></div>
+    </div>
+  </div>
+
+  <div class="call rule" style="margin-top:2.5rem">
+    <b>Rule</b>
+    <p>When two failures share a cause, stop tuning the parameter and go fix the cause.</p>
+  </div>
+</main>
+
+<div class="wrap">
+  <div class="status">
+    <span class="lbl">Tabs open: 47 &middot; one is load-bearing</span>
+    <span class="lbl">Tony Nguyen &middot; slightlydistracted.dev</span>
+  </div>
+</div>
+
+</body>
+</html>

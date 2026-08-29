@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCAR-P practice — Slightly Distracted</title>
+<meta name="description" content="Unofficial practice questions and a readiness board for the Claude Certified Architect – Professional (CCAR-P) exam: 80 single-answer questions across the 7 official domains, an exam simulation at the real 63-item, 120-minute format, and per-domain accuracy against the pass line.">
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Bungee&family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/theme.js"></script>
+<script src="/assets/certs.js" defer></script>
+</head>
+<body data-cert="CCAR-P">
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="/">SD</a>
+    <a href="/stream">Stream</a>
+    <a href="/lab">Lab</a>
+    <a href="/certs" aria-current="page">Certs</a>
+    <span class="spacer"></span>
+    <button class="toggle" id="tog" type="button">Late shift</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="sec-head">
+    <div>
+      <span class="lbl">Unofficial practice &middot; CCAR-P</span>
+      <h1 class="sec-title">Claude Certified Architect – Professional</h1>
+    </div>
+    <a class="lbl" href="/certs" style="text-decoration:none">&larr; All four</a>
+  </div>
+
+  <p class="cert-facts">
+    <span class="lbl">63 items</span>
+    <span class="lbl">120 minutes</span>
+    <span class="lbl">$175</span>
+    <span class="lbl">Pass 720 scaled</span>
+    <span class="lbl" id="bank-count">&mdash;</span>
+  </p>
+
+  <p class="cert-lede">Mid-to-senior architects owning the full lifecycle of production Claude solutions: end-to-end design, RAG, integration, evaluation frameworks, governance and compliance, stakeholder communication. Typically 3+ years systems architecture.</p>
+
+  <div class="call rule" style="margin-top:1.6rem">
+    <b>Unofficial</b>
+    <p>Unofficial community practice material, consistent with but not predictive of the real exams. All items single-answer; real exams also include multiple-response items. Domains, weights, and exam facts from official v1.0 Exam Guides (July 2026). Not affiliated with Anthropic.</p>
+    <p>The authoritative source is <a href="https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification">the official CCAR-P page on Anthropic's Partner Academy</a>, where the v1.0 Exam Guide is downloadable.</p>
+  </div>
+
+  <div class="sec-head">
+    <div>
+      <span class="lbl">Accuracy by official domain, from my own answers</span>
+      <h2 class="sec-title">Readiness</h2>
+    </div>
+    <span class="lbl" id="board-summary">&mdash;</span>
+  </div>
+
+  <div class="readout">
+    <div class="readout-head">
+      <span class="lbl"><span class="led"></span>Last answer per question</span>
+      <span class="lbl">Tick = 72% pass-equivalent</span>
+    </div>
+    <div id="board"></div>
+  </div>
+
+  <section class="readout" id="setup" style="margin-top:1.6rem" aria-label="Start a session">
+    <div class="readout-head">
+      <span class="lbl">Start a session</span>
+      <button class="toggle" id="reset" type="button">Reset my data</button>
+    </div>
+    <div class="q-body">
+      <div class="ctl">
+        <label class="lbl" for="p-scope">Practice</label>
+        <select id="p-scope" aria-label="Practice scope">
+          <option value="all">All domains</option>
+          <option value="unseen">Unseen only</option>
+          <option value="misses">Misses only</option>
+        </select>
+        <select id="p-count" aria-label="How many questions">
+          <option value="10">10 questions</option>
+          <option value="20" selected>20 questions</option>
+          <option value="40">40 questions</option>
+          <option value="all">Everything</option>
+        </select>
+        <button class="toggle is-primary" id="p-start" type="button">Start practice</button>
+      </div>
+      <p class="cert-lede">Practice draws at random, weighted toward what I have not seen and what I last got wrong. The answer, the counter-explanation for whatever I picked, and the takeaway land immediately.</p>
+
+      <div class="ctl" style="margin-top:1.4rem">
+        <span class="lbl">Simulation</span>
+        <button class="toggle is-primary" id="x-start" type="button">Exam simulation</button>
+      </div>
+      <p class="cert-lede">The simulation draws 63 items to the official domain weights, runs the 120-minute countdown, biases nothing toward my misses, and says nothing until it is over. Unanswered items score as wrong.</p>
+    </div>
+  </section>
+
+  <section class="readout" id="quiz" hidden aria-label="Question"></section>
+
+  <p class="cert-lede" id="cert-error" hidden>The question bank did not load. Reload the page; if it keeps failing the file at <code>/assets/certs-bank.json</code> is missing.</p>
+
+  <div class="sec-head">
+    <div>
+      <span class="lbl">Questions whose last answer was wrong</span>
+      <h2 class="sec-title">Miss journal</h2>
+    </div>
+    <span class="lbl" id="miss-count">&mdash;</span>
+  </div>
+
+  <div class="ctl" style="margin-top:1.1rem">
+    <button class="toggle is-primary" id="miss-retry" type="button" disabled>Retry these</button>
+  </div>
+
+  <div id="misses" style="margin-top:1.4rem"></div>
+
+  <p class="cert-note">Built by Tony Nguyen &middot; content compiled from public study material. This site is not affiliated with or endorsed by Anthropic.</p>
+
+  <noscript>
+    <div class="call" style="margin-top:1.6rem">
+      <b>Needs JavaScript</b>
+      <p>The bank, the board and the sessions all run in your browser. Progress is stored in this browser only and never leaves it.</p>
+    </div>
+  </noscript>
+</main>
+
+<div class="wrap">
+  <div class="status">
+    <span class="lbl">Tabs open: 47 &middot; one is load-bearing</span>
+    <span class="lbl">Tony Nguyen &middot; slightlydistracted.dev</span>
+  </div>
+</div>
+
+</body>
+</html>
