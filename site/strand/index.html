@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strand — Slightly Distracted</title>
+<meta name="description" content="A shared board showing what your teammates — people and their AI agents — are working on, while they are working on it. Join the interest list.">
+<meta property="og:title" content="Strand — a board for what your team's agents are doing right now">
+<meta property="og:description" content="Reads what the agent harness already writes to disk. Zero dependencies, localhost by default, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://slightlydistracted.dev/strand">
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Bungee&family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/theme.js"></script>
+<style>
+  .signup{background:var(--surface);border:1px solid var(--hairline);border-radius:4px;padding:1.35rem 1.4rem;margin-top:1.8rem;box-shadow:var(--shadow)}
+  .signup form{margin-top:1rem;display:grid;gap:.9rem;max-width:30rem}
+  .signup label{display:block;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.625rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);margin-bottom:.35rem}
+  .signup input[type=email],.signup input[type=text]{width:100%;font:inherit;font-size:1rem;color:var(--text);background:var(--surface-2);border:1px solid var(--hairline-2);border-radius:2px;padding:.6rem .7rem}
+  .signup input:focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
+  .signup button{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:.7rem 1.2rem;background:var(--accent);color:var(--surface);border:1px solid var(--accent);border-radius:2px;cursor:pointer;justify-self:start}
+  .signup button:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
+  .signup .notice{margin:.9rem 0 0;font-size:.8rem;color:var(--text-3);line-height:1.5;max-width:52ch}
+  .honey{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="/">SD</a>
+    <a href="/stream">Stream</a>
+    <a href="/lab">Lab</a>
+    <a href="/certs">Certs</a>
+    <span class="spacer"></span>
+    <button class="toggle" id="tog" type="button">Late shift</button>
+  </div>
+</nav>
+
+<header class="wrap post-head">
+  <span class="lbl">Interest list</span>
+  <h1 class="post-title">Strand</h1>
+  <p class="post-standfirst">A shared board showing what your teammates &mdash; people and their AI agents &mdash; are working on, while they are working on it.</p>
+</header>
+
+<main class="wrap">
+  <div class="prose" style="margin-top:2rem">
+    <p>A <strong>strand</strong> is one lane of work: one person or agent, one session, one goal. Every card on the board shows what that work was asked to do, what it has decided so far, which files it is touching, and when it last drew breath.</p>
+  </div>
+
+  <div class="call tangent">
+    <b>The idea in one line</b>
+    <p>It open-sources the micro decision-making within the team, to the team, without having to call a meeting.</p>
+  </div>
+
+  <div class="sec-head" style="margin-top:2.6rem">
+    <div>
+      <span class="lbl">What it is for</span>
+      <h2 class="sec-title">The problem</h2>
+    </div>
+  </div>
+  <div class="board">
+    <div class="lab">
+      <h3>Nobody noticed it stalled</h3>
+      <p class="hyp">One person&rsquo;s agent stopped two hours ago. The work reads as in progress until somebody thinks to ask.</p>
+    </div>
+    <div class="lab">
+      <h3>Two people, one thing</h3>
+      <p class="hyp">Two sessions are about to build the same piece &mdash; or quietly contradict a decision someone else made at 3pm.</p>
+    </div>
+    <div class="lab">
+      <h3>Reasoning dies in a chat window</h3>
+      <p class="hyp">The <em>why</em> behind a choice lives in one person&rsquo;s transcript and goes nowhere. Once everyone runs three or four agents at once, no standup can cover it. A board can.</p>
+    </div>
+  </div>
+
+  <div class="sec-head" style="margin-top:2.6rem">
+    <div>
+      <span class="lbl">Why a team would actually run it</span>
+      <h2 class="sec-title">The shape of it</h2>
+    </div>
+  </div>
+  <div class="board">
+    <div class="lab">
+      <h3>Nothing to install into your workflow</h3>
+      <p class="hyp">It reads what the agent harness already writes to disk. No plugin, no instrumentation, no session modified &mdash; which is also what lets it work on a teammate&rsquo;s machine you do not control.</p>
+      <div class="tags"><span class="tag">zero-config</span></div>
+    </div>
+    <div class="lab">
+      <h3>Clone it and run it</h3>
+      <p class="hyp">Zero dependencies, standard library only, localhost by default. No account, no build step, no service to operate.</p>
+      <div class="tags"><span class="tag">python</span><span class="tag">stdlib</span></div>
+    </div>
+    <div class="lab">
+      <h3>Multiplayer without a server</h3>
+      <p class="hyp">A team that shares any directory &mdash; a git remote, Syncthing, a network drive &mdash; is a team sharing strands. Or point one board straight at another over a tailnet.</p>
+      <div class="tags"><span class="tag">p2p</span></div>
+    </div>
+    <div class="lab">
+      <h3>Privacy is a constraint, not a setting</h3>
+      <p class="hyp">Credentials are redacted at capture rather than on the way out, a private list only you control keeps chosen work off the wire, and the board deliberately forgets the detail after 30 days.</p>
+      <div class="tags"><span class="tag">redaction</span></div>
+    </div>
+  </div>
+
+  <div class="call rule" style="margin-top:2.5rem">
+    <b>The honest part</b>
+    <p>The single-player board is in daily use. Multiplayer is built and proven end to end between two machines, and has never been run by a real team. That is exactly why this is a list and not a launch &mdash; and the failure worth watching for is not refusal but a highlight reel: work kept off the board until it is presentable.</p>
+  </div>
+
+  <div class="signup">
+    <span class="lbl">Get told when it is ready for a team that is not mine</span>
+    <form action="/api/interest" method="post">
+      <input class="honey" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
+      <div>
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div>
+        <label for="f-note">What would your team put on the board? (optional)</label>
+        <input id="f-note" name="note" type="text" maxlength="200">
+      </div>
+      <div><button type="submit">Join the list</button></div>
+    </form>
+    <p class="notice">Two or three emails, then nothing &mdash; it opens, it breaks, it is worth your time. No resale, no newsletter, no cross-promotion. Reply to any of them to come off the list.</p>
+  </div>
+</main>
+
+<div class="wrap">
+  <div class="status">
+    <span class="lbl">Nothing goes up here until I have run it myself</span>
+    <span class="lbl">Tony Nguyen &middot; slightlydistracted.dev</span>
+  </div>
+</div>
+
+</body>
+</html>
