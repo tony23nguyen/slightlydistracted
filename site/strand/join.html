@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join the Strand private beta waitlist</title>
+<meta name="description" content="We're taking AI agents multiplayer. Leave your email and we'll tell you when it opens.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="/strand/strand.css">
+</head>
+<body>
+
+<main class="solo">
+  <p class="eyebrow">Private beta waitlist</p>
+  <p class="mark">Strand</p>
+  <p class="say">We&rsquo;re taking AI agents multiplayer. <b>Leave your email</b> and we&rsquo;ll tell you when it opens.</p>
+
+  <form class="join" action="/api/interest" method="post">
+    <input class="honey" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
+    <label class="honey" for="f-email">Email</label>
+    <input id="f-email" name="email" type="email" placeholder="you@yourteam.com" autocomplete="email" inputmode="email" required autofocus>
+    <button type="submit">Subscribe</button>
+  </form>
+
+  <p class="links">Or read what it actually does &mdash; <a href="/strand">the board, in sixty seconds</a>.</p>
+  <p class="sig"><span class="founders"><b>Tony</b>Nguyen &nbsp;&middot;&nbsp; <b>Minh</b>Nhut Dang</span></p>
+</main>
+
+</body>
+</html>

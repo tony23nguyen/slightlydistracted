@@ -245,3 +245,24 @@ h1{
   .objections > div{padding:1.3rem 1.1rem}
   .cta{margin-left:1.1rem;margin-right:1.1rem}
 }
+
+/* the standalone join page — the QR's destination, so it is a field and a button */
+.solo .join{
+  display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;
+  margin:1.8rem 0 0;width:100%;max-width:26rem;
+}
+.solo .join input[type=email]{
+  flex:1 1 13rem;min-width:0;font:inherit;font-size:1rem;
+  color:var(--ink);background:var(--deep);border:1px solid var(--edge);
+  padding:.8rem .85rem;border-radius:0;text-align:center;
+}
+.solo .join input[type=email]::placeholder{color:var(--faint)}
+.solo .join button{
+  font-family:Bangers,"Comic Sans MS",cursive;
+  font-size:1.45rem;letter-spacing:.09em;line-height:1;
+  text-transform:uppercase;background:var(--accent);color:#FFF;
+  padding:.6rem 1.4rem .5rem;border:0;cursor:pointer;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,100% 62%,calc(100% - 10px) 100%,0 100%);
+  text-shadow:2px 2px 0 rgba(0,0,0,.35);
+}
+.solo .join button:hover{background:var(--accent-hi)}
