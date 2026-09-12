@@ -3,54 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scan — Strand interest list</title>
+<title>Scan — Strand private beta waitlist</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="/strand/strand.css">
 <style>
-  /* Held to a light palette on purpose: a camera wants a white quiet zone, and this page
-     gets shown off a phone screen to a stranger. No theme toggle, no dark mode. */
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{
-    background:#F3EDE3;color:#0E1714;
-    font-family:"Schibsted Grotesk",system-ui,-apple-system,sans-serif;
-    display:flex;align-items:center;justify-content:center;padding:1.25rem;
+  /* Shown off a phone held across a table, or thrown on a slide. The page is dark to match
+     the identity; the CODE keeps its white surround because a camera wants a quiet zone. */
+  @media print{
+    body{background:#fff}
+    .solo .mark{color:#0C0E14;text-shadow:5px 5px 0 #E02B44}
+    .solo .say,.solo .url,.solo .founders{color:#0C0E14}
   }
-  .card{
-    background:#fff;border:1px solid #C2AF93;border-radius:6px;
-    padding:1.6rem 1.5rem 1.35rem;text-align:center;max-width:26rem;width:100%;
-    box-shadow:0 18px 40px -28px rgba(14,23,20,.6);
-  }
-  .eyebrow{
-    font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-    font-size:.625rem;letter-spacing:.16em;text-transform:uppercase;color:#566A61;
-  }
-  h1{
-    font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
-    font-weight:700;font-size:3.1rem;line-height:.95;margin:.35rem 0 0;
-  }
-  h1 span{color:#0F6B4C}
-  .line{margin:.6rem 0 0;font-size:.95rem;line-height:1.45;color:#44554E}
-  img{display:block;width:100%;max-width:17rem;height:auto;margin:1.1rem auto .9rem}
-  .url{
-    font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-    font-size:.8rem;letter-spacing:.02em;color:#0F6B4C;word-break:break-all;
-  }
-  .foot{margin:.9rem 0 0;font-size:.75rem;color:#566A61}
-  @media print{body{background:#fff;padding:0}.card{border:none;box-shadow:none}}
 </style>
 </head>
 <body>
-  <div class="card">
-    <p class="eyebrow">Interest list</p>
-    <h1>Str<span>and</span></h1>
-    <p class="line">A shared board showing what your teammates &mdash; people and their agents &mdash; are working on, while they are working on it.</p>
-    <img src="/strand/strand-qr.svg" alt="QR code to slightlydistracted.dev/strand" width="430" height="430">
-    <p class="url">slightlydistracted.dev/strand</p>
-    <p class="foot">Tony Nguyen &middot; two or three emails, then nothing.</p>
-  </div>
+
+<main class="solo">
+  <p class="eyebrow">Private beta waitlist</p>
+  <p class="mark">Strand</p>
+  <p class="say">We&rsquo;re taking AI agents multiplayer. <b>Point your camera here</b> and we&rsquo;ll tell you when it opens.</p>
+  <span class="tile"><img src="/strand/strand-qr.svg" alt="QR code to slightlydistracted.dev/strand" width="430" height="430"></span>
+  <p class="url">slightlydistracted.dev/strand</p>
+  <p class="sig"><span class="founders"><b>Tony</b>Nguyen &nbsp;&middot;&nbsp; <b>Minh</b>Nhut Dang</span></p>
+</main>
+
 </body>
 </html>
