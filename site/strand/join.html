@@ -23,8 +23,11 @@
     <input class="honey" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
     <label class="honey" for="f-email">Email</label>
     <input id="f-email" name="email" type="email" placeholder="you@yourteam.com" autocomplete="email" inputmode="email" required autofocus>
+    <input type="hidden" name="note" id="f-src" value="">
     <button type="submit">Subscribe</button>
   </form>
+  <!-- ponytail: ?src=devcon tags the signup via the endpoint's existing note field -->
+  <script>document.getElementById('f-src').value = (new URLSearchParams(location.search).get('src') || '').slice(0, 40);</script>
 
   <p class="links">Or read what it actually does &mdash; <a href="/strand">the board, in sixty seconds</a>.</p>
   <p class="sig"><span class="founders"><b>Tony</b>Nguyen &nbsp;&middot;&nbsp; <b>Minh</b>Nhut Dang</span></p>
